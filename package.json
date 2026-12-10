@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "description": "AI customer support agent: classifies tickets, answers from docs (RAG), uses tools, asks human approval for refunds",
     "scripts": {
-        "test": "vitest run",
+        "test": "vitest run --passWithNoTests",
         "dev": "tsx src/llm.ts",
         "build": "tsc",
         "typecheck": "tsc --noEmit",

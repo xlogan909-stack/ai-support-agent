@@ -1,0 +1,28 @@
+name: CI
+run-name: ${{ github.actor }} is testing out GitHub Actions 🚀
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        branches:
+            - main
+jobs:
+    all-checks:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6
+            - name: Setup Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: "npm"
+            - name: Install dependencies
+              run: npm ci
+            - name: Lint code
+              run: npm run lint
+            - name: type check
+              run: npm run typecheck
+            - name: Run tests
+              run: npm test
