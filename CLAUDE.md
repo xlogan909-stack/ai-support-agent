@@ -78,7 +78,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 🟡 (setup done; `ci.yml` + ruleset baaki)
+Status: M0 ✅ (CI + `main` ruleset live) · Next: M1 🟡
 
 ---
 
