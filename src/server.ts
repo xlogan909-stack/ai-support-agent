@@ -1,8 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import { z } from "zod";
-import { classifyTicket } from "./classifier";
-import { insertTicket } from "./db/tickets";
+
+import { ticketQueue } from "./queue";
 
 const app = express();
 const textSchema = z.object({
@@ -21,9 +21,12 @@ app.post("/tickets", async (req, res) => {
         return res.status(400).json({ error: "Invalid text" });
     }
     const text = parseResult.data.text;
-    classifyTicket(text)
-        .then((c) => insertTicket({ ...c, text }))
-        .catch(console.error);
+
+    await ticketQueue.add(
+        "classify",
+        { text },
+        { attempts: 3, backoff: { type: "exponential", delay: 2000 } },
+    );
 
     res.status(202).json({ status: "accepted" });
 });
