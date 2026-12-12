@@ -34,7 +34,10 @@ export const isRetryable = (error: unknown): boolean => {
     return false;
 };
 
-export const callLLM = async (messages: ChatCompletionMessageParam[]): Promise<string> => {
+export const callLLM = async (
+    messages: ChatCompletionMessageParam[],
+    options?: { json?: boolean },
+): Promise<string> => {
     const model = process.env.AI_MODEL;
     if (!model) {
         throw new Error("AI_MODEL is not set");
@@ -44,7 +47,11 @@ export const callLLM = async (messages: ChatCompletionMessageParam[]): Promise<s
         try {
             const start = Date.now();
             const res = await withTimeout(
-                groq.chat.completions.create({ model, messages }),
+                groq.chat.completions.create({
+                    model,
+                    messages,
+                    response_format: options?.json ? { type: "json_object" } : undefined,
+                }),
                 TIMEOUT_MS,
             );
             console.log(
