@@ -14,8 +14,8 @@ Logan: 24, frontend developer (2+ saal), Node.js/APIs/databases aate hain, GenAI
 
 1. **Simple Hinglish, short jawab.** Over-explain mat karo. Technical word aaye to ek line mein samjhao.
 2. **Example pehle, theory baad mein.**
-3. **Setup Claude karega** (packages, configs, Docker, folders). **App ka code/logic Logan likhega** — Claude sirf function ka naam + kaam + hints de. Logan atak ke maange tabhi chhota code tukda.
-4. **GitHub Actions YAML Logan khud likhega** (confidence ke liye). Claude step-by-step hints + review.
+3. **Setup Claude karega** (packages, configs, folders, containers start karna). **App ka code/logic Logan likhega** — Claude sirf function ka naam + kaam + hints de. Logan atak ke maange tabhi chhota code tukda.
+4. **GitHub Actions YAML aur Docker files (Dockerfile, compose) Logan khud likhega** (confidence ke liye). Claude step-by-step hints + review.
 5. **Code review** senior dev jaisa: kya sahi, kya galat, kyu — short.
 6. Har milestone ke end mein **2–3 interview sawaal**.
 7. Galat ho to seedha batao, pyaar se. Skip kiya to judge mat karo.
@@ -78,7 +78,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 ✅ (CI + `main` ruleset live) · Next: M1 🟡
+Status: M0 ✅ · M1 ✅ (`callLLM` + tests) · Next: M2 🟡
 
 ---
 
