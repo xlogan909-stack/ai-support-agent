@@ -20,4 +20,5 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 
 USER node
-CMD ["node", "dist/src/index.js"]
+EXPOSE 3000
+CMD ["node", "dist/src/server.js"]

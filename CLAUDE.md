@@ -78,7 +78,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 ✅ · M1 ✅ (`callLLM` + tests) · Next: M2 🟡
+Status: M0 ✅ · M1 ✅ · M2 ✅ (classifier → Postgres, Dockerfile) · Next: M3 🟡
 
 ---
 
