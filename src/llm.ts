@@ -1,10 +1,13 @@
 import * as dotenv from "dotenv";
 import Groq from "groq-sdk";
-//import { ChatCompletionMessageParam } from "groq-sdk/resources/chat.js";
+import { ChatCompletionMessageParam } from "groq-sdk/resources/chat.js";
 
 dotenv.config();
 
-//const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, maxRetries: 0 });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, maxRetries: 0 });
+const MAX_RETRIES = 3;
+const RETRY_DELAY_MS = 1000;
+const TIMEOUT_MS = 30_000;
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -31,4 +34,32 @@ export const isRetryable = (error: unknown): boolean => {
     return false;
 };
 
-//export const callLLM = async (message: ChatCompletionMessageParam[]) => {};
+export const callLLM = async (messages: ChatCompletionMessageParam[]): Promise<string> => {
+    const model = process.env.AI_MODEL;
+    if (!model) {
+        throw new Error("AI_MODEL is not set");
+    }
+
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        try {
+            const start = Date.now();
+            const res = await withTimeout(
+                groq.chat.completions.create({ model, messages }),
+                TIMEOUT_MS,
+            );
+            console.log(
+                `attempt ${attempt + 1}: ${Date.now() - start}ms, tokens in=${res.usage?.prompt_tokens} out=${res.usage?.completion_tokens}`,
+            );
+            return res.choices[0]?.message?.content ?? "";
+        } catch (error) {
+            if (!isRetryable(error) || attempt === MAX_RETRIES) {
+                throw error;
+            }
+            const delay = RETRY_DELAY_MS * 2 ** attempt;
+            console.log(`attempt ${attempt + 1} failed, retrying in ${delay}ms`);
+            await sleep(delay);
+        }
+    }
+
+    throw new Error("unreachable");
+};
