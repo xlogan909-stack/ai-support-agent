@@ -1,0 +1,52 @@
+import { ChatCompletionMessageParam } from "groq-sdk/resources/chat.js";
+import { searchDocs } from "./db/docs";
+import { getOrder } from "./db/orders";
+import { chat } from "./llm";
+import { tools } from "./tools";
+import { logger } from "./logger";
+
+export const runTool = async (name: string, args: Record<string, string>) => {
+    if (name === "getOrder") {
+        const result = await getOrder(args.orderId);
+        return JSON.stringify(result);
+    }
+    if (name === "searchDocs") {
+        const results = await searchDocs(args.query);
+        return JSON.stringify(results);
+    }
+    return JSON.stringify({ error: "unknown tool" });
+};
+
+const MAX_STEPS = 5;
+
+export const runAgent = async (userMessage: string) => {
+    const message: ChatCompletionMessageParam[] = [
+        {
+            role: "system",
+            content:
+                "You are a support agent for an online store. Use tools to check orders and help docs.",
+        },
+        { role: "user", content: userMessage },
+    ];
+
+    for (let step = 0; step < MAX_STEPS; step++) {
+        const reply = await chat(message, { tools });
+        message.push(reply);
+        if (!reply.tool_calls?.length) {
+            logger.info({ step }, "agent answered");
+            return reply.content;
+        }
+        for (const call of reply.tool_calls) {
+            const arge = JSON.parse(call.function.arguments);
+            const start = Date.now();
+            const result = await runTool(call.function.name, arge);
+            logger.info(
+                { step, tool: call.function.name, args: arge, ms: Date.now() - start },
+                "tool call",
+            );
+            message.push({ role: "tool", tool_call_id: call.id, content: result });
+        }
+    }
+    logger.warn({ maxSteps: MAX_STEPS }, "agent hit max steps");
+    return "Sorry, I couldn't finish. A human will help you.";
+};

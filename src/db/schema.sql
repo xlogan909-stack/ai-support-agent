@@ -16,3 +16,12 @@ CREATE TABLE IF NOT EXISTS docs (
     content TEXT NOT NULL,
     embedding vector(384) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS orders (
+    id TEXT PRIMARY KEY,
+    customer_email TEXT NOT NULL,
+    item TEXT NOT NULL,
+    amount INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
