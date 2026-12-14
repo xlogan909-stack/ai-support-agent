@@ -30,6 +30,7 @@ Logan: 24, frontend developer (2+ saal), Node.js/APIs/databases aate hain, GenAI
 | ---------- | ---------------------------------------------------------- |
 | Language   | Node.js + TypeScript                                       |
 | AI         | Groq SDK (`maxRetries: 0`, retry hamara wrapper karta hai) |
+| Embeddings | `@huggingface/transformers` local `Xenova/all-MiniLM-L6-v2` (384 dims; Groq pe embeddings nahi) |
 | Validation | zod                                                        |
 | Server     | express                                                    |
 | Database   | PostgreSQL + pgvector                                      |
@@ -78,7 +79,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ (`POST /tickets` 202, compose + healthchecks) · Next: M4 🟡
+Status: M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ · M4 ✅ (BullMQ queue + worker) · Next: M5 🟡
 
 ---
 
