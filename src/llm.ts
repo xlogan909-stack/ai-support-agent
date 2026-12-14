@@ -1,6 +1,10 @@
 import * as dotenv from "dotenv";
 import Groq from "groq-sdk";
-import { ChatCompletionMessageParam } from "groq-sdk/resources/chat.js";
+import {
+    ChatCompletionMessage,
+    ChatCompletionMessageParam,
+    ChatCompletionTool,
+} from "groq-sdk/resources/chat.js";
 
 dotenv.config();
 
@@ -34,10 +38,13 @@ export const isRetryable = (error: unknown): boolean => {
     return false;
 };
 
-export const callLLM = async (
+type LLMOptions = { json?: boolean; tools?: ChatCompletionTool[] };
+
+// Full message (content + tool_calls) — used by the agent
+export const chat = async (
     messages: ChatCompletionMessageParam[],
-    options?: { json?: boolean },
-): Promise<string> => {
+    options?: LLMOptions,
+): Promise<ChatCompletionMessage> => {
     const model = process.env.AI_MODEL;
     if (!model) {
         throw new Error("AI_MODEL is not set");
@@ -51,13 +58,18 @@ export const callLLM = async (
                     model,
                     messages,
                     response_format: options?.json ? { type: "json_object" } : undefined,
+                    tools: options?.tools,
                 }),
                 TIMEOUT_MS,
             );
             console.log(
                 `attempt ${attempt + 1}: ${Date.now() - start}ms, tokens in=${res.usage?.prompt_tokens} out=${res.usage?.completion_tokens}`,
             );
-            return res.choices[0]?.message?.content ?? "";
+            const message = res.choices[0]?.message;
+            if (!message) {
+                throw new Error("LLM returned no choices");
+            }
+            return message;
         } catch (error) {
             if (!isRetryable(error) || attempt === MAX_RETRIES) {
                 throw error;
@@ -69,4 +81,13 @@ export const callLLM = async (
     }
 
     throw new Error("unreachable");
+};
+
+// Just the text — used by the classifier
+export const callLLM = async (
+    messages: ChatCompletionMessageParam[],
+    options?: LLMOptions,
+): Promise<string> => {
+    const message = await chat(messages, options);
+    return message.content ?? "";
 };

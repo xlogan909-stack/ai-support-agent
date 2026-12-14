@@ -79,7 +79,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ · M4 ✅ (BullMQ queue + worker) · Next: M5 🟡
+Status: M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ · M4 ✅ · M5 ✅ (RAG: local embeddings + pgvector `searchDocs`) · Next: M6 🟡
 
 ---
 
