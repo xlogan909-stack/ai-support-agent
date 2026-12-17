@@ -4,6 +4,7 @@ import { getOrder } from "./db/orders";
 import { chat } from "./llm";
 import { tools } from "./tools";
 import { logger } from "./logger";
+import { createRefundRequest } from "./db/refund";
 
 export const runTool = async (name: string, args: Record<string, string>) => {
     if (name === "getOrder") {
@@ -13,6 +14,14 @@ export const runTool = async (name: string, args: Record<string, string>) => {
     if (name === "searchDocs") {
         const results = await searchDocs(args.query);
         return JSON.stringify(results);
+    }
+    if (name === "createRefundRequest") {
+        try {
+            const result = await createRefundRequest(args.orderId, args.reason);
+            return JSON.stringify(result);
+        } catch {
+            return JSON.stringify({ error: "order not found" });
+        }
     }
     return JSON.stringify({ error: "unknown tool" });
 };
@@ -24,7 +33,7 @@ export const runAgent = async (userMessage: string) => {
         {
             role: "system",
             content:
-                "You are a support agent for an online store. Use tools to check orders and help docs.",
+                "You are a support agent for an online store. Use tools to check orders and help docs. Never say a refund is done; say it is sent for admin approval.",
         },
         { role: "user", content: userMessage },
     ];
