@@ -14,3 +14,11 @@ export const insertTicket = async (ticket: TicketClassification & { text: string
     ]);
     return result.rows[0];
 };
+
+export const getTicketStatsLast24h = async () => {
+    // COUNT is a bigint, which pg returns as a string; ::int makes it a number
+    const result = await pool.query(
+        `SELECT category, COUNT(*)::int AS count FROM tickets WHERE created_at > NOW() - INTERVAL '1 day' GROUP BY category ORDER BY count DESC`,
+    );
+    return result.rows;
+};
