@@ -1,0 +1,24 @@
+name: Daily Digest
+on:
+    # Turn on after M12 deploy: the DB must be reachable from GitHub's runner
+    # schedule:
+    #     - cron: "30 3 * * *" # 9:00 IST
+    workflow_dispatch:
+jobs:
+    digest:
+        runs-on: ubuntu-latest
+        steps:
+            - name: code setup
+              uses: actions/checkout@v6
+            - name: setup node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: "npm"
+            - name: install dependence
+              run: npm ci
+            - name: npm digest
+              run: npm run digest
+              env:
+                  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+                  DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
