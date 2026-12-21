@@ -2,6 +2,8 @@ import "dotenv/config";
 import { Worker } from "bullmq";
 import { classifyTicket } from "./classifier";
 import { insertTicket } from "./db/tickets";
+import cron from "node-cron";
+import { sendDailyDigest } from "./digest";
 
 const worker = new Worker(
     "tickets",
@@ -14,3 +16,12 @@ const worker = new Worker(
 );
 
 worker.on("failed", (job, err) => console.error("Job failed", job?.id, err.message));
+
+// Every day at 9:00 AM IST
+cron.schedule(
+    "0 9 * * *",
+    () => {
+        sendDailyDigest().catch((err) => console.error("Daily digest failed", err.message));
+    },
+    { timezone: "Asia/Kolkata" },
+);
