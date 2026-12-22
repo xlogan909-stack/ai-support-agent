@@ -1,0 +1,41 @@
+[
+    {
+        "text": "Where is my order ORD-1001? It was supposed to arrive yesterday.",
+        "category": "order_status"
+    },
+    { "text": "Mera order ORD-1002 abhi tak ship kyun nahi hua?", "category": "order_status" },
+    { "text": "Can you share the tracking link for my last order?", "category": "order_status" },
+    {
+        "text": "10 din ho gaye, order ka koi update nahi! Ye kya service hai???",
+        "category": "order_status"
+    },
+
+    { "text": "The shoes I received are damaged. I want my money back.", "category": "refund" },
+    { "text": "Order cancel kar diya tha, paisa kab wapas aayega?", "category": "refund" },
+    {
+        "text": "I was charged twice for the same order, please refund one payment.",
+        "category": "refund"
+    },
+    { "text": "Wrong size aaya hai, return karke refund chahiye.", "category": "refund" },
+
+    { "text": "Is the cotton t-shirt machine washable?", "category": "product_question" },
+    {
+        "text": "Ye running shoes flat feet ke liye theek hain kya?",
+        "category": "product_question"
+    },
+    { "text": "Do you have this jacket in XL size?", "category": "product_question" },
+    { "text": "What is the warranty on the bluetooth headphones?", "category": "product_question" },
+
+    { "text": "I forgot my password and the reset email is not coming.", "category": "account" },
+    { "text": "Account mein phone number change karna hai, kaise karun?", "category": "account" },
+    { "text": "Please delete my account and all my data.", "category": "account" },
+    {
+        "text": "Someone logged into my account from another city, I did not do that!",
+        "category": "account"
+    },
+
+    { "text": "Do you have any job openings at your company?", "category": "other" },
+    { "text": "Aapki website bahut achhi hai, keep it up!", "category": "other" },
+    { "text": "Can I partner with you to sell my products on your store?", "category": "other" },
+    { "text": "hello", "category": "other" }
+]

@@ -1,0 +1,23 @@
+name: Evals
+on:
+    pull_request:
+        branches:
+            - main
+jobs:
+    evals:
+        runs-on: ubuntu-latest
+        steps:
+            - name: code setup
+              uses: actions/checkout@v6
+            - name: node setup
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: "npm"
+            - name: npm ci
+              run: npm ci
+            - name: run evals
+              run: npm run evals
+              env:
+                  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+                  AI_MODEL: ${{ secrets.AI_MODEL }}
