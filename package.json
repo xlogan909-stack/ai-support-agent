@@ -8,6 +8,7 @@
         "worker": "tsx watch src/worker.ts",
         "ingest": "tsx src/ingest.ts",
         "digest": "tsx src/send-digest.ts",
+        "mcp": "tsx src/mcp-server.ts",
         "build": "tsc -p tsconfig.build.json",
         "typecheck": "tsc --noEmit",
         "lint": "eslint .",
@@ -19,6 +20,7 @@
     "type": "commonjs",
     "dependencies": {
         "@huggingface/transformers": "^4.3.2",
+        "@modelcontextprotocol/sdk": "^1.32.3",
         "bullmq": "^6.7.14",
         "dotenv": "^18.0.10",
         "express": "^5.3.0",
