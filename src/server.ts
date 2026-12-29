@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express, { NextFunction, Request, Response } from "express";
+import path from "path";
 import { z } from "zod";
 
 import { ticketQueue } from "./queue";
@@ -141,6 +142,13 @@ app.post("/admin/digest", requireAdmin, async (req, res) => {
         res.status(502).json({ error: "Digest could not be sent" });
     }
 });
-app.listen(3000, () => {
-    console.log("Server is running on port 3000");
+// Production: serve the built React app (web/dist) from the same server, so chat UI and API
+// share one URL (no CORS). In dev, Vite serves it instead and this folder may not exist.
+app.use(express.static(path.join(process.cwd(), "web/dist")));
+
+// Hosts like Railway pick the port and pass it in PORT
+const PORT = Number(process.env.PORT ?? 3000);
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
