@@ -29,14 +29,23 @@ export const runTool = async (name: string, args: Record<string, string>) => {
 
 const MAX_STEPS = 5;
 
-export const runAgent = async (userMessage: string) => {
+// What the agent is doing right now, so a UI can show it live (e.g. over SSE)
+export type AgentEvent = { type: "tool"; name: string } | { type: "answer"; text: string };
+
+export const runAgent = async (userMessage: string, onStep?: (event: AgentEvent) => void) => {
+    // Every way out of the agent sends the final answer to onStep too
+    const finish = (text: string) => {
+        onStep?.({ type: "answer", text });
+        return text;
+    };
+
     const isInjectedText = detectInjection(userMessage);
-    if (isInjectedText) return "sorry, I cant help with that request.";
+    if (isInjectedText) return finish("Sorry, I can't help with that request.");
     const message: ChatCompletionMessageParam[] = [
         {
             role: "system",
             content:
-                "You are a support agent for an online store. Use tools to check orders and help docs. Never say a refund is done; say it is sent for admin approval.",
+                "You are a support agent for an online store. Use tools to check orders and help docs. Never say a refund is done; say it is sent for admin approval.Amounts are in Indian Rupees (₹)",
         },
         { role: "user", content: userMessage },
     ];
@@ -46,9 +55,10 @@ export const runAgent = async (userMessage: string) => {
         message.push(reply);
         if (!reply.tool_calls?.length) {
             logger.info({ step }, "agent answered");
-            return reply.content;
+            return finish(reply.content ?? "");
         }
         for (const call of reply.tool_calls) {
+            onStep?.({ type: "tool", name: call.function.name });
             const arge = JSON.parse(call.function.arguments);
             const start = Date.now();
             const result = await runTool(call.function.name, arge);
@@ -60,5 +70,5 @@ export const runAgent = async (userMessage: string) => {
         }
     }
     logger.warn({ maxSteps: MAX_STEPS }, "agent hit max steps");
-    return "Sorry, I couldn't finish. A human will help you.";
+    return finish("Sorry, I couldn't finish. A human will help you.");
 };

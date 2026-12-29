@@ -22,3 +22,11 @@ export const getTicketStatsLast24h = async () => {
     );
     return result.rows;
 };
+
+export const getRecentTickets = async (limit = 20) => {
+    const result = await pool.query(
+        `SELECT id, text, category, priority, sentiment, summary, created_at FROM tickets ORDER BY created_at DESC LIMIT $1`,
+        [limit],
+    );
+    return result.rows;
+};

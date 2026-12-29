@@ -5,6 +5,11 @@ import { z } from "zod";
 import { ticketQueue } from "./queue";
 import { decideRefund, getPendingRefunds } from "./db/refund";
 import { detectInjection } from "./guard";
+import { sleep } from "./llm";
+import { runAgent } from "./agents";
+import { getRecentTickets, getTicketStatsLast24h } from "./db/tickets";
+import { getLLMStatsLast24h } from "./db/llmCalls";
+import { sendDailyDigest } from "./digest";
 
 const app = express();
 const textSchema = z.object({
@@ -70,8 +75,72 @@ const decide = (status: "approved" | "rejected") => async (req: Request, res: Re
     return res.status(200).json({ refund });
 };
 
+app.get("/stream-test", async (req, res) => {
+    res.setHeader("Content-Type", "text/event-stream")
+        .setHeader("Cache-Control", "no-cache")
+        .setHeader("Connection", "keep-alive");
+
+    // Each SSE message is "data: ...\n\n"; the blank line ends one message
+    for (const text of ["Hello", "aapka order", "delivered hai"]) {
+        res.write(`data: ${text}\n\n`);
+        await sleep(1000);
+    }
+    res.end();
+});
+const chatSchema = z.object({
+    message: z.string().min(1).max(1000),
+});
+
+app.post("/chat", async (req, res) => {
+    const parseResult = chatSchema.safeParse(req.body);
+    if (!parseResult.success) {
+        return res.status(400).json({ error: "Invalid message" });
+    }
+
+    res.setHeader("Content-Type", "text/event-stream")
+        .setHeader("Cache-Control", "no-cache")
+        .setHeader("Connection", "keep-alive");
+
+    // Every agent step (tool call, final answer) goes to the browser as one SSE message
+    try {
+        await runAgent(parseResult.data.message, (event) => {
+            res.write(`data: ${JSON.stringify(event)}\n\n`);
+        });
+    } catch {
+        res.write(`data: ${JSON.stringify({ type: "error", text: "Something went wrong" })}\n\n`);
+    }
+    res.end();
+});
 app.post("/refunds/:id/approve", requireAdmin, decide("approved"));
 app.post("/refunds/:id/reject", requireAdmin, decide("rejected"));
+
+// Admin dashboard (web/ Admin tab): read-only stats + a manual digest trigger
+app.get("/admin/tickets", requireAdmin, async (req, res) => {
+    res.status(200).json({ tickets: await getRecentTickets() });
+});
+
+app.get("/admin/stats", requireAdmin, async (req, res) => {
+    const [llm, ticketsByCategory, pendingRefunds] = await Promise.all([
+        getLLMStatsLast24h(),
+        getTicketStatsLast24h(),
+        getPendingRefunds(),
+    ]);
+    res.status(200).json({
+        cost24h: llm.cost,
+        aiCalls24h: llm.calls,
+        ticketsByCategory,
+        pendingRefunds: pendingRefunds.length,
+    });
+});
+
+app.post("/admin/digest", requireAdmin, async (req, res) => {
+    try {
+        await sendDailyDigest();
+        res.status(200).json({ status: "sent" });
+    } catch {
+        res.status(502).json({ error: "Digest could not be sent" });
+    }
+});
 app.listen(3000, () => {
     console.log("Server is running on port 3000");
 });
