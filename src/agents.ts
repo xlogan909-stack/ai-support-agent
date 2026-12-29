@@ -44,8 +44,14 @@ export const runAgent = async (userMessage: string, onStep?: (event: AgentEvent)
     const message: ChatCompletionMessageParam[] = [
         {
             role: "system",
-            content:
-                "You are a support agent for an online store. Use tools to check orders and help docs. Never say a refund is done; say it is sent for admin approval.Amounts are in Indian Rupees (₹)",
+            content: [
+                "You are a support agent for an online store. Use tools to check orders and help docs.",
+                "Amounts are in Indian Rupees (₹).",
+                "Refunds: when the customer asks for a refund, first check the order with getOrder, then call createRefundRequest.",
+                "Only say a refund request was created after createRefundRequest returns an id; if it returns an error, say so.",
+                "If it returns alreadyRequested: true, tell the customer a request for this order is already pending.",
+                "Never say a refund is done; say it is sent for admin approval.",
+            ].join(" "),
         },
         { role: "user", content: userMessage },
     ];

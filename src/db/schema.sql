@@ -45,3 +45,7 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     cost NUMERIC(12, 8) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- At most one pending refund per order, even if two requests arrive at the same time
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending_refund_per_order
+    ON refund_requests (order_id) WHERE status = 'pending';

@@ -1,11 +1,22 @@
 import { pool } from ".";
 
+// If the order already has a pending request, return that one instead of creating a duplicate
 export const createRefundRequest = async (orderId: string, reason: string) => {
-    const result = await pool.query(
-        `INSERT INTO refund_requests (order_id, reason) VALUES ($1, $2) RETURNING id, status`,
+    const inserted = await pool.query(
+        `INSERT INTO refund_requests (order_id, reason) VALUES ($1, $2)
+         ON CONFLICT (order_id) WHERE status = 'pending' DO NOTHING
+         RETURNING id, status`,
         [orderId, reason],
     );
-    return result.rows[0];
+    if (inserted.rows[0]) {
+        return { ...inserted.rows[0], alreadyRequested: false };
+    }
+
+    const existing = await pool.query(
+        `SELECT id, status FROM refund_requests WHERE order_id = $1 AND status = 'pending'`,
+        [orderId],
+    );
+    return { ...existing.rows[0], alreadyRequested: true };
 };
 
 export const getPendingRefunds = async () => {
