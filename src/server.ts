@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ticketQueue } from "./queue";
 import { decideRefund, getPendingRefunds } from "./db/refund";
+import { detectInjection } from "./guard";
 
 const app = express();
 const textSchema = z.object({
@@ -32,6 +33,10 @@ app.post("/tickets", async (req, res) => {
         return res.status(400).json({ error: "Invalid text" });
     }
     const text = parseResult.data.text;
+
+    const isInjectionText = detectInjection(text);
+
+    if (isInjectionText) return res.status(400).json({ error: "message blocked " });
 
     await ticketQueue.add(
         "classify",
