@@ -4,6 +4,7 @@ import { classifyTicket } from "./classifier";
 import { insertTicket } from "./db/tickets";
 import cron from "node-cron";
 import { sendDailyDigest } from "./digest";
+import { checkCostAlert } from "./costAlert";
 
 const worker = new Worker(
     "tickets",
@@ -25,3 +26,8 @@ cron.schedule(
     },
     { timezone: "Asia/Kolkata" },
 );
+
+// Every hour: alert on Discord if the last 24h AI cost is over COST_ALERT_USD
+cron.schedule("0 * * * *", () => {
+    checkCostAlert().catch((err) => console.error("Cost alert failed", err.message));
+});

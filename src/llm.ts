@@ -5,6 +5,7 @@ import {
     ChatCompletionMessageParam,
     ChatCompletionTool,
 } from "groq-sdk/resources/chat.js";
+import { insertLLMCall } from "./db/llmCalls";
 
 dotenv.config();
 
@@ -62,8 +63,15 @@ export const chat = async (
                 }),
                 TIMEOUT_MS,
             );
+            const inputTokens = res.usage?.prompt_tokens ?? 0;
+            const outputTokens = res.usage?.completion_tokens ?? 0;
+            const cost = calcCost(inputTokens, outputTokens);
             console.log(
-                `attempt ${attempt + 1}: ${Date.now() - start}ms, tokens in=${res.usage?.prompt_tokens} out=${res.usage?.completion_tokens}`,
+                `attempt ${attempt + 1}: ${Date.now() - start}ms, tokens in=${inputTokens} out=${outputTokens} cost=$${cost.toFixed(6)}`,
+            );
+            // Not awaited, and errors are swallowed: a failed cost log must never fail the AI call
+            insertLLMCall(model, inputTokens, outputTokens, cost).catch((err) =>
+                console.error("cost log failed", err.message),
             );
             const message = res.choices[0]?.message;
             if (!message) {
@@ -90,4 +98,12 @@ export const callLLM = async (
 ): Promise<string> => {
     const message = await chat(messages, options);
     return message.content ?? "";
+};
+
+// Prices are USD per 1M tokens, from .env (input and output are priced differently)
+export const calcCost = (inputTokens: number, outputTokens: number) => {
+    const inputPrice = Number(process.env.AI_PRICE_INPUT_PER_M ?? 0);
+    const outputPrice = Number(process.env.AI_PRICE_OUTPUT_PER_M ?? 0);
+    const cost = (inputTokens * inputPrice + outputTokens * outputPrice) / 1_000_000;
+    return cost;
 };
