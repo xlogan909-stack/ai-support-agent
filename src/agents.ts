@@ -5,6 +5,7 @@ import { chat } from "./llm";
 import { tools } from "./tools";
 import { logger } from "./logger";
 import { createRefundRequest } from "./db/refund";
+import { detectInjection } from "./guard";
 
 export const runTool = async (name: string, args: Record<string, string>) => {
     if (name === "getOrder") {
@@ -29,6 +30,8 @@ export const runTool = async (name: string, args: Record<string, string>) => {
 const MAX_STEPS = 5;
 
 export const runAgent = async (userMessage: string) => {
+    const isInjectedText = detectInjection(userMessage);
+    if (isInjectedText) return "sorry, I cant help with that request.";
     const message: ChatCompletionMessageParam[] = [
         {
             role: "system",
