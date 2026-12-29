@@ -6,6 +6,7 @@ import { callLLM, isRetryable, withTimeout } from "./llm";
 const { createMock } = vi.hoisted(() => {
     process.env.GROQ_API_KEY = "test-key";
     process.env.AI_MODEL = "test-model";
+    process.env.LLM_CACHE = "off";
     return { createMock: vi.fn() };
 });
 

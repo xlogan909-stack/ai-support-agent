@@ -9,6 +9,8 @@ const tickets = JSON.parse(content) as { text: string; category: string }[];
 const PASS_THRESHOLD = 80;
 
 const main = async () => {
+    // Evals must test the real model, not answers saved in the cache
+    process.env.LLM_CACHE = "off";
     let correct = 0;
     for (const ticket of tickets) {
         const result = await classifyTicket(ticket.text);
