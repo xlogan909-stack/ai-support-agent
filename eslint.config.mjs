@@ -5,7 +5,8 @@ import prettier from "eslint-config-prettier";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-    { ignores: ["dist/**", "node_modules/**"] },
+    // web/ is the React widget: it has its own tsconfig and checks (npm run lint in web/)
+    { ignores: ["dist/**", "node_modules/**", "web/**"] },
     {
         files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
         plugins: { js },
