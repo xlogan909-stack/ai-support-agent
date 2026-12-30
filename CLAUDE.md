@@ -26,22 +26,22 @@ Logan: 24, frontend developer (2+ saal), Node.js/APIs/databases aate hain, GenAI
 
 ## Tech Stack
 
-| Kaam       | Tool                                                       |
-| ---------- | ---------------------------------------------------------- |
-| Language   | Node.js + TypeScript                                       |
-| AI         | Groq SDK (`maxRetries: 0`, retry hamara wrapper karta hai) |
+| Kaam       | Tool                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| Language   | Node.js + TypeScript                                                                            |
+| AI         | Groq SDK (`maxRetries: 0`, retry hamara wrapper karta hai)                                      |
 | Embeddings | `@huggingface/transformers` local `Xenova/all-MiniLM-L6-v2` (384 dims; Groq pe embeddings nahi) |
-| Validation | zod                                                        |
-| Server     | express                                                    |
-| Database   | PostgreSQL + pgvector                                      |
-| Queue      | BullMQ + Redis                                             |
-| Scheduling | node-cron / GitHub Actions schedule                        |
-| MCP        | `@modelcontextprotocol/sdk`                                |
-| Logging    | pino                                                       |
-| Testing    | Vitest                                                     |
-| Frontend   | React + Vite (chat widget)                                 |
-| DevOps     | Docker, Compose, GitHub Actions                            |
-| Deploy     | Railway / Render                                           |
+| Validation | zod                                                                                             |
+| Server     | express                                                                                         |
+| Database   | PostgreSQL + pgvector                                                                           |
+| Queue      | BullMQ + Redis                                                                                  |
+| Scheduling | node-cron / GitHub Actions schedule                                                             |
+| MCP        | `@modelcontextprotocol/sdk`                                                                     |
+| Logging    | pino                                                                                            |
+| Testing    | Vitest                                                                                          |
+| Frontend   | React + Vite (chat widget)                                                                      |
+| DevOps     | Docker, Compose, GitHub Actions                                                                 |
+| Deploy     | Railway / Render                                                                                |
 
 **AI model hardcode mat karo** — `.env` mein `AI_MODEL`.
 
@@ -79,7 +79,7 @@ npm run test           # vitest run
 | M12 | Chat widget, SSE streaming                                | Auto deploy on `main`                                            |
 | M13 | README, diagram, demo GIF                                 | CI badge, full pipeline                                          |
 
-Status: M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ · M4 ✅ · M5 ✅ (RAG: local embeddings + pgvector `searchDocs`) · Next: M6 🟡
+Status: M0–M13 ✅ (v1.0.0). M12 deploy skipped (Railway free plan limit); Docker image is deploy-ready. Next: Phase 2 or job applications.
 
 ---
 

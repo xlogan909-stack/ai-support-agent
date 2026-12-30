@@ -26,3 +26,10 @@ jobs:
               run: npm run typecheck
             - name: Run tests
               run: npm test
+            - name: Check formatting
+              run: npm run format:check
+            - name: Build web app
+              working-directory: web
+              run: |
+                  npm ci
+                  npm run build

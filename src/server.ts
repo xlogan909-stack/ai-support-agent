@@ -6,7 +6,6 @@ import { z } from "zod";
 import { ticketQueue } from "./queue";
 import { decideRefund, getPendingRefunds } from "./db/refund";
 import { detectInjection } from "./guard";
-import { sleep } from "./llm";
 import { runAgent } from "./agents";
 import { getRecentTickets, getTicketStatsLast24h } from "./db/tickets";
 import { getLLMStatsLast24h } from "./db/llmCalls";
@@ -27,9 +26,7 @@ const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
     const adminHeader = req.header("x-admin-token");
     const adminENV = process.env.ADMIN_TOKEN;
     if (!adminENV || adminHeader !== adminENV) {
-        return res.status(401).json({
-            message: "unauthorize",
-        });
+        return res.status(401).json({ error: "Unauthorized" });
     }
     return next();
 };
@@ -42,7 +39,7 @@ app.post("/tickets", async (req, res) => {
 
     const isInjectionText = detectInjection(text);
 
-    if (isInjectionText) return res.status(400).json({ error: "message blocked " });
+    if (isInjectionText) return res.status(400).json({ error: "Message blocked" });
 
     await ticketQueue.add(
         "classify",
@@ -76,18 +73,6 @@ const decide = (status: "approved" | "rejected") => async (req: Request, res: Re
     return res.status(200).json({ refund });
 };
 
-app.get("/stream-test", async (req, res) => {
-    res.setHeader("Content-Type", "text/event-stream")
-        .setHeader("Cache-Control", "no-cache")
-        .setHeader("Connection", "keep-alive");
-
-    // Each SSE message is "data: ...\n\n"; the blank line ends one message
-    for (const text of ["Hello", "aapka order", "delivered hai"]) {
-        res.write(`data: ${text}\n\n`);
-        await sleep(1000);
-    }
-    res.end();
-});
 const chatSchema = z.object({
     message: z.string().min(1).max(1000),
 });
